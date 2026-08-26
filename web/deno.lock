@@ -1,0 +1,16 @@
+{
+  "version": "5",
+  "specifiers": {
+    "npm:@amgg/elhelper@2.0.6": "2.0.6"
+  },
+  "npm": {
+    "@amgg/elhelper@2.0.6": {
+      "integrity": "sha512-zXwMLWxDqyOwUSSTX6pn+pa4SWTqjCS3XCc0G7xuFrVsEWSz+7AFCTVHfKuKRQBqf/nxOBCJuQzBfkEK+unsCg=="
+    }
+  },
+  "workspace": {
+    "dependencies": [
+      "npm:@amgg/elhelper@2.0.6"
+    ]
+  }
+}

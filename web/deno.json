@@ -1,0 +1,10 @@
+{
+  "tasks": {
+  },
+  "imports": {
+    "@amgg/elhelper": "npm:@amgg/elhelper@2.0.6"
+  },
+  "compilerOptions": {
+    "lib": ["dom", "dom.iterable", "dom.asynciterable"]
+  }
+}
