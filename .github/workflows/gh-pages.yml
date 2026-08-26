@@ -17,7 +17,7 @@ jobs:
           deno task build
           printf 'a' > build/.nojekyll
           popd
-        shell: nix-shell
+        shell: nix-shell --run ". {0}"
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
         with:
           path: ./web/build/
