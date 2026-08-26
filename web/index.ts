@@ -1,13 +1,6 @@
 import * as elhelper from '@amgg/elhelper';
+import { CLASSROOM_NAMES, DAYS } from "./supplemental_data.ts";
 
-// via https://www.sjsu.edu/classes/symbols-abbreviations.php
-const DAYS = {'M': 'Monday', 'T': 'Tuesday', 'W': 'Wednesday', 'R': 'Thursday', 'F': 'Friday', 'S': 'Saturday', 'U': 'Sunday'};
-const CLASSROOM_NAMES: Partial<Record<string, string>> = {
-	// via https://www.sjsu.edu/printmaps/docs/main-campus-map.pdf -- copied text then s/^(\w+) (.*)\n?/"\1":"\2",/
-	"ADM":"Administration","ALQ":"Alquist Building (future workforce housing)","ART":"Art Building","ASH":"Associated Students House","BBC":"Boccardo Business Center","BT":"Business Tower","CDC":"AS Childhood Development Center","CG":"AS Community Garden","CVA":"Campus Village A","CVB":"Campus Village B","CVC":"Campus Village C","CV2":"Campus Village 2","CCB":"Central Classroom Building","CP":"Central Plant","CL":"Clark Hall","CRC":"Career Center","CYA":"Corporation Yard Offices","CYB":"Corporation Yard Trades Building","DC":"Dining Commons","KING":"Dr. Martin Luther King, Jr. Library","DMH":"Dudley Moorhead Hall","DH":"Duncan Hall","DBH":"Dwight Bentel Hall","ENG":"Engineering","HT":"Hammer Theatre Center","HB":"Health Building","HGH":"Hugh Gillis Hall","IS":"Industrial Studies","IT":"Information Technology","IRC":"Instructional Resource Center","ISB":"Interdisciplinary Sciences Building","IH":"International House","JWH":"Joe West Hall","MH":"MacQuarrie Hall","MUS":"Music Building","PCUEC":"Provident Credit Union Event Center","SCI":"Science Building","SPM":"Spartan Memorial","SPXC":"Spartan Complex - Center","SPXE":"Spartan Complex - East","SRAC":"Spartan Recreation & Aquatic Center","SVP":"Spartan Village on the Paseo","SSC":"Student Services Center","SU":"Diaz Compean Student Union","SWC":"Student Wellness Center","SH":"Sweeney Hall","TH":"Tower Hall","UPD":"University Police Department","WC":"Welcome Center","WSH":"Washburn Hall","WSQ":"Washington Square Hall","YUH":"Yoshihiro Uchida Hall",
-	// plus a few others i had to scour various other places to find
-	"WSQGRDN":"Environmental Studies Garden","MD":"Morris Daley Auditorium","AF":"Art Foundry",
-};
 const JSTIME_PER_MINUTE = 60 * 1000;
 
 function fmt_time(t: number) {
@@ -26,7 +19,7 @@ async function main() {
 	const COURSE_PREFIXES = Array.from(new Set(Object.keys(schedule_data).map(c => c.match(/^[^\d]*/)[0]).filter(s => s.length > 0)));
 	COURSE_PREFIXES.sort();
 
-	let i_day, i_starttime, i_endtime, i_prefix;
+	let i_day: HTMLSelectElement, i_starttime: HTMLInputElement, i_endtime: HTMLInputElement, i_prefix: HTMLSelectElement;
 
 	function update() {
 		const query_day = i_day.value;
