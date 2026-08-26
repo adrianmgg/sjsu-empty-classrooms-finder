@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en-US">
+	<head>
+		<meta charset="utf-8" />
+		<script>
+/* elhelper by amgg. MIT license. via github.com/adrianmgg/elhelper */
+const elhelper = (function(){
+    function setup(elem, { style: { vars: styleVars = {}, ...style } = {}, attrs = {}, dataset = {}, events = {}, classList = [], children = [], parent = null, insertBefore = null, ...props }) {
+        for (const k in style) elem.style[k] = style[k];
+        for (const k in styleVars) elem.style.setProperty(k, styleVars[k]);
+        for (const k in attrs) elem.setAttribute(k, attrs[k]);
+        for (const k in dataset) elem.dataset[k] = dataset[k];
+        for (const k in events) elem.addEventListener(k, events[k]);
+        for (const c of classList) elem.classList.add(c);
+        for (const k in props) elem[k] = props[k];
+        for (const c of children) elem.appendChild(c);
+        if (parent !== null) {
+            if (insertBefore !== null) parent.insertBefore(elem, insertBefore);
+            else parent.appendChild(elem);
+        }
+        return elem;
+    }
+    function create(tagName, options = {}) {
+        return setup(document.createElement(tagName), options);
+    }
+    function createNS(namespace, tagName, options = {}) {
+        return setup(document.createElementNS(namespace, tagName), options);
+    }
+    return { setup, create, createNS };
+})();
+		</script>
+<script>
+// there's a 'S' too but idk if it's sat or sun
+const DAYS = {'M': 'Monday', 'T': 'Tuesday', 'W': 'Wednesday', 'R': 'Thursday', 'F': 'Friday'};
+const JSTIME_PER_MINUTE = 60 * 1000;
+
+function fmt_time(t) {
+	return new Date(t).toLocaleString('en-US', { timeZone: "UTC", hour: 'numeric', minute: 'numeric', hour12: true });
+}
+
+async function main() {
+	const schedule_data = await fetch('preprocessed.json').then(r => r.json());
+	console.log(schedule_data);
+
+	const COURSE_PREFIXES = Array.from(new Set(Object.keys(schedule_data).map(c => c.match(/^[^\d]*/)[0]).filter(s => s.length > 0)));
+	COURSE_PREFIXES.sort();
+
+	let i_day, i_starttime, i_endtime, i_prefix;
+
+	function update() {
+		const query_day = i_day.value;
+		const query_start = i_starttime.valueAsNumber;
+		const query_end = i_endtime.valueAsNumber;
+		const query_prefix = i_prefix.value;
+		clear_results();
+		const matching_courses = {};
+		for(const course_name in schedule_data) {
+			if(course_name.length === 0) continue;
+			if(!(course_name.startsWith(query_prefix))) continue;
+			const days = schedule_data[course_name];
+
+			let times = [];
+			for(const daykey in days) if(daykey.includes(query_day)) { times = days[daykey]; }
+
+			let matches = true;
+			for(const [start, end] of times) {
+				const startt = start * JSTIME_PER_MINUTE;
+				const endd = end * JSTIME_PER_MINUTE;
+				if( !( (query_start>endd&&query_end>endd) || (query_start<startt&&query_end<startt) ) ) {
+					matches = false;
+					break;
+				}
+			}
+			if(matches) {
+				const times_str = times.map(timerange => timerange.map(t => fmt_time(t * JSTIME_PER_MINUTE)).join(' - ')).join(', ');
+				matching_courses[course_name] = elhelper.create('li', {
+					textContent: `${course_name} (occupied: ${times_str})`,
+				});
+			}
+		}
+		elhelper.create('ul', {
+			parent: results_container,
+			children: Object.keys(matching_courses).sort().map(k => matching_courses[k]),
+		});
+	}
+	const inputs_container = elhelper.create('div', {
+		parent: document.body,
+		children: [
+			new Text('on '),
+			i_day = elhelper.create('select', {
+				children: Object.entries(DAYS).map(([k,v]) => elhelper.create('option', { value: k, textContent: v })),
+				events: { input: update, change: update },
+			}),
+			new Text(' from '),
+			i_starttime = elhelper.create('input', {
+				type: 'time',
+				value: '15:00',
+				events: { input: update, change: update },
+			}),
+			new Text(' to '),
+			i_endtime = elhelper.create('input', {
+				type: 'time',
+				value: '17:30',
+				events: { input: update, change: update },
+			}),
+			new Text(' specifically in '),
+			i_prefix = elhelper.create('select', {
+				events: { input: update, change: update },
+				children: [
+					elhelper.create('option', { value: '', textContent: 'Any Building' }),
+					...COURSE_PREFIXES.map(prefix => elhelper.create('option', { value: prefix, textContent: prefix }))
+				],
+			}),
+		],
+	});
+
+	function clear_results() {
+		while(results_container.firstChild !== null) results_container.removeChild(results_container.firstChild);
+	};
+	const results_container = elhelper.create('div', {
+		parent: document.body,
+	});
+
+	update();
+}
+if(document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', () => main()); }
+else { main(); }
+</script>
+	</head>
+	<body>
+	</body>
+</html>
