@@ -1,5 +1,6 @@
 import * as elhelper from '@amgg/elhelper';
 import { CLASSROOM_NAMES, DAYS } from "./supplemental_data.ts";
+import { schedule_data } from "./preprocessed_schedule_generated.ts";
 
 const JSTIME_PER_MINUTE = 60 * 1000;
 
@@ -12,8 +13,8 @@ function classroom_code_to_display(code: string) {
 	else return code;
 }
 
-async function main() {
-	const schedule_data = await fetch('preprocessed.json').then(r => r.json());
+function main() {
+	// const schedule_data = await fetch('preprocessed.json').then(r => r.json());
 	console.log(schedule_data);
 
 	const COURSE_PREFIXES = Array.from(new Set(Object.keys(schedule_data).map(c => c.match(/^[^\d]*/)[0]).filter(s => s.length > 0)));

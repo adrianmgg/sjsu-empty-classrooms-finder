@@ -1,5 +1,6 @@
 {
   "tasks": {
+    "build": "deno bundle index.html --outdir build --platform=browser --minify --keep-names --sourcemap"
   },
   "imports": {
     "@amgg/elhelper": "npm:@amgg/elhelper@2.0.6"

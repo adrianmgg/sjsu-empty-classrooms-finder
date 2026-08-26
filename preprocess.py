@@ -16,9 +16,10 @@ def cli():
     parser = argparse.ArgumentParser()
     parser.add_argument('infile', metavar='in', type=argparse.FileType('r'), nargs='?', default='-', help='input file. "-" for stdin (default).')
     parser.add_argument('--out', '-o', metavar='OUT', dest='outfile', type=argparse.FileType('w', encoding='utf-8'), default='-', help='output file. "-" for stdout (default).')
+    parser.add_argument('--typescript', '-ts', action='store_true')
     return parser.parse_args()
 
-def main(infile: typing.TextIO, outfile: typing.TextIO):
+def main(infile: typing.TextIO, outfile: typing.TextIO, typescript: bool):
     data = json.load(infile)
 
     relevant_classes = (
@@ -86,7 +87,12 @@ def main(infile: typing.TextIO, outfile: typing.TextIO):
             for times,daychars in dupetimes.items()
         }
 
-    json.dump(occupations, outfile, indent=None, separators=(',',':'))
+    if typescript:
+        outfile.write("export const schedule_data: { [class_id: string]: { [days: string]: [number, number][] } } = ")
+        json.dump(occupations, outfile, indent=None, separators=(',',':'))
+        outfile.write(";")
+    else:
+        json.dump(occupations, outfile, indent=None, separators=(',',':'))
 
 if __name__ == '__main__':
     main(**vars(cli()))
